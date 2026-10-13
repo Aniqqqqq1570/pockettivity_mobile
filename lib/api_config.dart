@@ -10,7 +10,7 @@ class ApiConfig {
     final defaultHost = kIsWeb
         ? 'http://localhost:8000'
         : switch (defaultTargetPlatform) {
-            TargetPlatform.android => 'http://192.168.1.15:8000',
+            TargetPlatform.android => 'http://10.0.2.2:8000',
             TargetPlatform.iOS => 'http://127.0.0.1:8000',
             _ => 'http://localhost:8000',
           };
