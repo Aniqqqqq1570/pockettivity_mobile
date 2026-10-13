@@ -174,10 +174,26 @@ class _PockettivityExperienceState extends State<PockettivityExperience>
   Future<void> _loadData() async {
     try {
       _preferences = await SharedPreferences.getInstance();
-      final transactionJson = _preferences!.getString('transactions');
-      final assetJson = _preferences!.getString('assets');
+      // Data lama dengan key global sengaja tidak dimuat ke akun mana pun.
+      // Nilainya tetap disimpan agar dapat dipulihkan secara manual bila diperlukan.
+    } catch (error) {
+      debugPrint('Gagal membuka penyimpanan lokal: $error');
+    }
+    if (mounted) setState(() => _loaded = true);
+  }
+
+  Future<void> _loadUserData(ApiUser user) async {
+    _preferences ??= await SharedPreferences.getInstance();
+    final suffix = 'user_${user.id}';
+    _transactions.clear();
+    _assets.clear();
+    _pendingDeleteIds.clear();
+
+    try {
+      final transactionJson = _preferences!.getString('transactions_$suffix');
+      final assetJson = _preferences!.getString('assets_$suffix');
       final pendingDeleteJson = _preferences!.getString(
-        'pending_transaction_deletes',
+        'pending_transaction_deletes_$suffix',
       );
       if (transactionJson != null) {
         final decoded = jsonDecode(transactionJson) as List<dynamic>;
@@ -204,23 +220,24 @@ class _PockettivityExperienceState extends State<PockettivityExperience>
         );
       }
     } catch (error) {
-      debugPrint('Gagal memuat data lokal: $error');
+      debugPrint('Gagal memuat data akun lokal: $error');
     }
-    if (mounted) setState(() => _loaded = true);
+    if (mounted) setState(() {});
   }
 
   Future<void> _saveData() async {
     _preferences ??= await SharedPreferences.getInstance();
+    final suffix = 'user_${_currentUser?.id ?? 'guest'}';
     await _preferences!.setString(
-      'transactions',
+      'transactions_$suffix',
       jsonEncode(_transactions.map((item) => item.toJson()).toList()),
     );
     await _preferences!.setString(
-      'assets',
+      'assets_$suffix',
       jsonEncode(_assets.map((item) => item.toJson()).toList()),
     );
     await _preferences!.setString(
-      'pending_transaction_deletes',
+      'pending_transaction_deletes_$suffix',
       jsonEncode(_pendingDeleteIds.toList()),
     );
   }
@@ -235,6 +252,7 @@ class _PockettivityExperienceState extends State<PockettivityExperience>
           _route = 'app';
           _authNotice = null;
         });
+        await _loadUserData(user);
         await _syncTransactions(showFeedback: false);
       }
     } on ApiException catch (error) {
@@ -274,6 +292,7 @@ class _PockettivityExperienceState extends State<PockettivityExperience>
       _authNotice = null;
       _route = 'app';
     });
+    await _loadUserData(user);
     await _syncTransactions();
   }
 
