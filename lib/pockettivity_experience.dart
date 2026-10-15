@@ -1001,7 +1001,7 @@ class _PockettivityExperienceState extends State<PockettivityExperience>
         : _red;
     return Dismissible(
       key: ValueKey(
-        '${item.date.toIso8601String()}-${item.title}-${item.amount}',
+        item.remoteId != null ? 'transaction-${item.remoteId}' : 'transaction-${item.clientId}',
       ),
       direction: DismissDirection.endToStart,
       background: Container(
