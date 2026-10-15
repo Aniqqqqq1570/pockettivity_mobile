@@ -543,15 +543,14 @@ class _PockettivityExperienceState extends State<PockettivityExperience>
       _monthSelector(),
       _periodSelector(),
       Expanded(
-        child: IndexedStack(
-          index: _view,
-          children: [
-            _dailyView(),
-            _calendarView(),
-            _monthlyView(),
-            _summaryView(),
-          ],
-        ),
+        // Mount only the selected transaction view. Keeping all four views
+        // alive caused duplicate Dismissible keys across separate sliver lists.
+        child: switch (_view) {
+          0 => _dailyView(),
+          1 => _calendarView(),
+          2 => _monthlyView(),
+          _ => _summaryView(),
+        },
       ),
     ],
   );
